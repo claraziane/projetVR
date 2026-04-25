@@ -91,6 +91,9 @@ for iParticipant = 1:length(Participants)
         figure; plot(IMI);
 
         % Cadence computation
+        if isnan(Onsets(end)) 
+            Onsets(end) = [];
+        end
         cadence = round((60000 / (Onsets(end)-1 - Onsets(1))) * (length(Onsets(~isnan(Onsets)))-1));
        
         % Computing coefficient of variability of inter-mvt intervals
