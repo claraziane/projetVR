@@ -20,6 +20,10 @@ dataTap = nan(length(Participants), length(Scores), length(Time));
 %% Extract TAP scores
 for iParticipant = 1:length(Participants)
 
+    % Path to store result structures
+    pathParticipant = [pathProcessed Participants{iParticipant} '/'];
+
+
     for iTime = 1:length(Time)
 
         % Path to store result structures
@@ -44,40 +48,25 @@ for iParticipant = 1:length(Participants)
             else
                 dataTap(iParticipant, iScore, iTime) = tableTAP.(Scores{iScore});
             end
+            dataCogRaw.(Time{iTime}).(Scores{iScore}) = dataTap(iParticipant, iScore, iTime);
         end
         clear tableTAP
 
     end
 
+    % Save raw data
+    save([pathParticipant 'dataCogRaw'], 'dataCogRaw');
+    clear dataCogRaw
+
 end
 
 %% Z-score transform
-% for iTime = 1:length(Time)
-%     for iScore = 1:length(Scores)
-%         dataTap(:, iScore, iTime) = zscore(dataTap(:, iScore, iTime));
-% 
-%     end
-% end
+for iTime = 1:length(Time)
+    for iScore = 1:length(Scores)
+        dataTap(:, iScore, iTime) = zscore(dataTap(:, iScore, iTime));
 
-% for iParticipant = 1:length(Participants)
-% 
-%     % Path to store result structures
-%     pathParticipant = [pathProcessed Participants{iParticipant} '/'];
-% 
-%     for iTime = 1:length(Time)
-% 
-%         iTest = 1;
-%         for iScore = 1:2:length(Scores)
-%             dataCog.(Time{iTime}).(Tests{iTest}) = (dataTap(iParticipant,iScore,iTime) + dataTap(iParticipant,iScore+1,iTime)) / 2;
-%             iTest = iTest+1;
-%         end
-% 
-%     end
-%     save([pathParticipant 'dataCog'], 'dataCog');
-%     clear dataCog
-% 
-% 
-% end
+    end
+end
 
 for iParticipant = 1:length(Participants)
 
@@ -88,11 +77,7 @@ for iParticipant = 1:length(Participants)
 
         iTest = 1;
         for iScore = 1:2:length(Scores)
-            if iScore <4
-                dataCog.(Time{iTime}).(Tests{iTest}) = (dataTap(iParticipant,iScore,iTime)+1) * dataTap(iParticipant,iScore+1,iTime);
-            else
-                dataCog.(Time{iTime}).(Tests{iTest}) = dataTap(iParticipant,iScore,iTime) + dataTap(iParticipant,iScore+1,iTime) ;
-            end
+            dataCog.(Time{iTime}).(Tests{iTest}) = (dataTap(iParticipant,iScore,iTime) + dataTap(iParticipant,iScore+1,iTime)) / 2;
             iTest = iTest+1;
         end
 
@@ -102,3 +87,28 @@ for iParticipant = 1:length(Participants)
 
 
 end
+
+%% Amedeo's method
+% for iParticipant = 1:length(Participants)
+% 
+%     % Path to store result structures
+%     pathParticipant = [pathProcessed Participants{iParticipant} '/'];
+% 
+%     for iTime = 1:length(Time)
+% 
+%         iTest = 1;
+%         for iScore = 1:2:length(Scores)
+%             if iScore <4
+%                 dataCog.(Time{iTime}).(Tests{iTest}) = (dataTap(iParticipant,iScore,iTime)+1) * dataTap(iParticipant,iScore+1,iTime);
+%             else
+%                 dataCog.(Time{iTime}).(Tests{iTest}) = dataTap(iParticipant,iScore,iTime) + dataTap(iParticipant,iScore+1,iTime) ;
+%             end
+%             iTest = iTest+1;
+%         end
+% 
+%     end
+%     save([pathParticipant 'dataCog'], 'dataCog');
+%     clear dataCog
+% 
+% 
+% end
