@@ -4,7 +4,7 @@ clc;
 
 addpath '/Users/claraziane/Documents/Académique/Informatique/projectBehavioural'
 
-Participants = {'VR24'}; 
+Participants = {'VR25'}; 
 Conditions   = {'preTapSP'; 'preTapST'; 'preTapDT';...
                 'postTapSP'; 'postTapST'; 'postTapDT'}; 
 

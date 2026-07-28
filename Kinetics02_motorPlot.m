@@ -8,7 +8,7 @@ pathResults = ('/Users/claraziane/Library/CloudStorage/OneDrive-UniversitedeMont
 addpath('/Users/claraziane/Documents/Académique/Informatique/projectFig/'); %Functions for figures
 
 subjPrefix = 'VR';
-subjN      = 24;
+subjN      = 25;
 
 Game        = {'BSnS'; 'BSwS'; 'RW'};
 Condition   = {'TapSP'; 'TapST'; 'TapDT'};
@@ -17,9 +17,16 @@ Comparison  = {'pre'; 'post'};
 % Load demographic info
 dataDemog = readtable([pathData 'subjectAssignment.xlsx']);
 
+% Preallocate matrix
+imiCV        = nan(subjN,length(Condition)*length(Comparison),length(Game));
+imiMedian    = nan(subjN,length(Condition)*length(Comparison),length(Game));
+cadence      = nan(subjN,length(Condition)*length(Comparison),length(Game));
+deltaCV      = nan(subjN,length(Condition),length(Game));
+deltaIMI     = nan(subjN,length(Condition),length(Game));
+deltaCadence = nan(subjN,length(Condition),length(Game));
+
 for iGame = 1:length(Game)
-    i = 0;
-    iPlot = 1;
+iPlot = 1;
 
     for iCondition = 1:length(Condition)
 
@@ -45,18 +52,6 @@ for iGame = 1:length(Game)
             Group = char(Group);
 
             if strcmpi(Group, Game{iGame})
-                i = i+1;
-
-                % Preallocate matrix
-                if i == 1
-                    imiCV.(Group)     = nan(subjN,length(Condition)*length(Comparison));
-                    imiMedian.(Group) = nan(subjN,length(Condition)*length(Comparison));
-                    cadence.(Group)   = nan(subjN,length(Condition)*length(Comparison));
-
-                    deltaCV.(Group)      = nan(subjN,length(Condition));
-                    deltaIMI.(Group)     = nan(subjN,length(Condition));
-                    deltaCadence.(Group) = nan(subjN,length(Condition));
-                end
 
                 % Load data
                 pathImport = [pathData 'Processed/' subjString '/'];
@@ -65,14 +60,14 @@ for iGame = 1:length(Game)
                 for iCompare = 1:length(Comparison)
                     condName = [Comparison{iCompare} Condition{iCondition}];
 
-                    imiCV.(Group)(iSubject, iPlot+iCompare-1)     = Events.(condName).imiCV;
-                    imiMedian.(Group)(iSubject, iPlot+iCompare-1) = nanmedian(Events.(condName).IMI);
-                    cadence.(Group)(iSubject, iPlot+iCompare-1)   = Events.(condName).Cadence;
+                    imiCV(iSubject, iPlot+iCompare-1, iGame)     = Events.(condName).imiCV;
+                    imiMedian(iSubject, iPlot+iCompare-1, iGame) = nanmedian(Events.(condName).IMI);
+                    cadence(iSubject, iPlot+iCompare-1, iGame)   = Events.(condName).Cadence;
 
                     if iCompare == 2
-                        deltaCV.(Group)(iSubject, iCondition)      = Events.(condName).imiCV          - imiCV.(Group)(iSubject,   iPlot+iCompare-2);
-                        deltaIMI.(Group)(iSubject, iCondition)     = nanmedian(Events.(condName).IMI) - imiMedian.(Group)(iSubject, iPlot+iCompare-2);
-                        deltaCadence.(Group)(iSubject, iCondition) = Events.(condName).Cadence        - cadence.(Group)(iSubject, iPlot+iCompare-2);
+                        deltaCV(iSubject, iCondition, iGame)      = Events.(condName).imiCV          - imiCV(iSubject,   iPlot+iCompare-2, iGame);
+                        deltaIMI(iSubject, iCondition, iGame)     = nanmedian(Events.(condName).IMI) - imiMedian(iSubject, iPlot+iCompare-2, iGame);
+                        deltaCadence(iSubject, iCondition, iGame) = Events.(condName).Cadence        - cadence(iSubject, iPlot+iCompare-2, iGame);
                     end
 
                 end % End Comparisons
@@ -87,27 +82,26 @@ for iGame = 1:length(Game)
 
     end
 
-    % Plot
-    plotScatter(imiCV.(Game{iGame}), Comparison, Condition, 'Coefficient of Variation_{Inter-Movement Interval}');
-    plotScatter(imiMedian.(Game{iGame}), Comparison, Condition, 'Inter-Movement Interval (ms)');
-    plotScatter(cadence.(Game{iGame}), Comparison, Condition, 'Cadence (movements per minute)');
-
-    plotScatter(deltaCV.(Game{iGame}), [], Condition, '\Delta_{Coefficient of Variation}');
-    plotScatter(deltaIMI.(Game{iGame}), [], Condition, '\Delta_{Inter-Movement Interval} (ms)');
-    plotScatter(deltaCadence.(Game{iGame}), [], Condition, '\Delta_{Cadence} (movements per minute)');
-
 end
 
+% Plot
+plotScatter(reshape(imiCV, size(imiCV,1), [], 1), Comparison, [Condition; Condition; Condition], 'Coefficient of Variation_{Inter-Movement Interval}');
+plotScatter(reshape(imiMedian, size(imiMedian,1), [], 1), Comparison, [Condition; Condition; Condition], 'Inter-Movement Interval (ms)');
+plotScatter(reshape(cadence, size(cadence,1), [], 1), Comparison, [Condition; Condition; Condition], 'Cadence (movements per minute)');
+
+plotScatter(reshape(deltaCV, size(deltaCV,1), [], 1), [], [Condition; Condition; Condition], '\Delta_{Coefficient of Variation}', 3);
+plotScatter(reshape(deltaIMI, size(deltaIMI,1), [], 1), [], [Condition; Condition; Condition], '\Delta_{Inter-Movement Interval} (ms)', 3);
+plotScatter(reshape(deltaCadence, size(deltaCadence,1), [], 1), [], [Condition; Condition; Condition], '\Delta_{Cadence} (movements per minute)', 3);
 
 
 
-%     % Save
-%     saveas(figure(1), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_mvtCV.png'])
-%     saveas(figure(2), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_mvtIMI.png'])
-%     saveas(figure(3), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_mvtCadence.png'])
-%
-%     saveas(figure(4), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_deltaCV.png'])
-%     saveas(figure(5), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_deltaIMI.png'])
-%     saveas(figure(6), [pathResults '/All/' Sessions{iSession} '/Behavioural/fig_deltaCadence.png'])
-%
-    close all;
+% Save
+saveas(figure(1), [pathResults 'Behavioural/fig_mvtCV.png'])
+saveas(figure(2), [pathResults 'Behavioural/fig_mvtIMI.png'])
+saveas(figure(3), [pathResults 'Behavioural/fig_mvtCadence.png'])
+
+saveas(figure(4), [pathResults 'Behavioural/fig_deltaCV.png'])
+saveas(figure(5), [pathResults 'Behavioural/fig_deltaIMI.png'])
+saveas(figure(6), [pathResults 'Behavioural/fig_deltaCadence.png'])
+
+close all;
